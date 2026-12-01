@@ -1,0 +1,4 @@
+fastapi>=0.115,<1
+firebase-admin>=6.6,<8
+uvicorn[standard]>=0.34,<1
+
