@@ -1,11 +1,12 @@
 import os
+from pathlib import Path
 from typing import Annotated, Any
 
 import firebase_admin
 from fastapi import Depends, FastAPI, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from firebase_admin import auth, firestore
+from firebase_admin import auth, credentials, firestore
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -78,6 +79,15 @@ def get_firebase_app() -> firebase_admin.App:
     try:
         return firebase_admin.get_app()
     except ValueError:
+        if os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):
+            return firebase_admin.initialize_app()
+
+        local_key = Path(__file__).with_name("serviceAccountKey.json")
+        if local_key.is_file():
+            return firebase_admin.initialize_app(
+                credential=credentials.Certificate(str(local_key))
+            )
+
         return firebase_admin.initialize_app()
 
 

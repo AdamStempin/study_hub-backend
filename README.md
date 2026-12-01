@@ -13,16 +13,16 @@ From this directory:
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-$env:GOOGLE_APPLICATION_CREDENTIALS = 'C:\secure\study-hub-service-account.json'
-$env:GOOGLE_CLOUD_PROJECT = 'study-hub-2027'
 uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Create a service account with the minimum Firestore access required by the
-project and download its JSON key to a location outside this repository. Never
-commit that key. The backend uses Google Application Default Credentials, so a
-deployment identity (for example, a Cloud Run service account with Firestore
-access) can be used instead of a downloaded key.
+For local development, the backend automatically uses `serviceAccountKey.json`
+in the repository root if present. The file is ignored by Git; keep it private
+and never commit or share it. Prefer storing the key outside the repository and
+setting `GOOGLE_APPLICATION_CREDENTIALS` to its full path. If that variable is
+set, it takes precedence. In deployment, use Google Application Default
+Credentials from the deployment identity (for example, a Cloud Run service
+account with Firestore access) instead of a downloaded key.
 
 The frontend defaults to `http://127.0.0.1:8000`. Configure the allowed browser
 origins with `CORS_ORIGINS`, a comma-separated list; local development allows

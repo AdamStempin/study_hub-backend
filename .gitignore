@@ -4,5 +4,5 @@ __pycache__/
 *.py[cod]
 service-account*.json
 *-firebase-adminsdk-*.json
+serviceAccountKey.json
 .env
-

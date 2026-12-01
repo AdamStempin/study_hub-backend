@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Annotated, Any
 
 import pytest
@@ -168,3 +169,30 @@ def test_invalid_firebase_token_is_rejected(monkeypatch: pytest.MonkeyPatch) -> 
         get_authenticated_user(credentials)
 
     assert error.value.status_code == 401
+
+
+def test_local_service_account_is_used_when_adc_is_not_configured(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    import main
+
+    key_path = tmp_path / "serviceAccountKey.json"
+    key_path.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(main, "__file__", str(tmp_path / "main.py"))
+    monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
+
+    def missing_app() -> None:
+        raise ValueError("The default Firebase app does not exist")
+
+    monkeypatch.setattr(main.firebase_admin, "get_app", missing_app)
+    certificate = object()
+    expected_app = object()
+    monkeypatch.setattr(main.credentials, "Certificate", lambda path: certificate)
+
+    def initialize_app(**kwargs: Any) -> object:
+        assert kwargs == {"credential": certificate}
+        return expected_app
+
+    monkeypatch.setattr(main.firebase_admin, "initialize_app", initialize_app)
+    assert main.get_firebase_app() is expected_app
